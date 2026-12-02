@@ -126,7 +126,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
   ::selection { background: rgba(255,255,255,0.88); color: #000; }
 
   /* ── Tailwind-equivalent fallbacks (so the spec classes work even if the CDN is blocked) ── */
-  .py-24 { padding-top: 6rem; padding-bottom: 6rem; }
+  .py-24 { padding-top: 4.5rem; padding-bottom: 4.5rem; }
   .text-white { color: #fff; }
   .opacity-30 { opacity: .3; }
   .hover\:opacity-100:hover { opacity: 1; }
@@ -505,29 +505,29 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
   .footer-cta p.lede { margin: 0 auto 32px; }
   .footer-stats { margin-top: 18px; }
 
-  .bottom-hero { position: relative; min-height: 420px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 96px 24px; overflow: hidden; background: #050505; border-top: 1px solid #0e0e10; }
+  .bottom-hero { position: relative; min-height: 260px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 48px 24px; overflow: hidden; background: #050505; border-top: 1px solid #0e0e10; }
   .bottom-hero::before { content: ''; position: absolute; inset: 0; background: url('https://images.unsplash.com/photo-1634542984003-e0fb8e200e91?auto=format&fit=crop&w=2000&q=70') center/cover no-repeat; filter: grayscale(1) brightness(.42) contrast(1.1); }
   .bottom-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #050505 0%, rgba(0,0,0,0.35) 35%, rgba(0,0,0,0.35) 65%, #000 100%); }
   .bottom-hero-inner { position: relative; z-index: 1; max-width: 680px; }
-  .bottom-hero h3 { font-size: clamp(30px, 4.6vw, 52px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.08; color: #fff; text-shadow: 0 4px 40px rgba(0,0,0,.9); }
+  .bottom-hero h3 { font-size: clamp(28px, 4.2vw, 44px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.08; color: #fff; text-shadow: 0 4px 40px rgba(0,0,0,.9); }
   .bottom-hero h3 em { font-style: normal; color: #a1a1aa; }
-  .bottom-hero p { margin-top: 16px; font-size: 15px; line-height: 1.7; color: #a1a1aa; text-shadow: 0 2px 20px rgba(0,0,0,.9); }
+  .bottom-hero p { margin-top: 14px; font-size: 15px; line-height: 1.7; color: #a1a1aa; text-shadow: 0 2px 20px rgba(0,0,0,.9); }
   .bottom-hero .credit { position: absolute; right: 16px; bottom: 12px; z-index: 2; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; color: rgba(255,255,255,0.3); text-decoration: none; transition: color .15s; }
   .bottom-hero .credit:hover { color: #fff; }
 
   /* ═══ MINTMOS WATERMARK (Tradespad logo fade) ═══ */
   .mm-watermark {
-    display: block; text-align: center; margin: 3rem 0; line-height: 1;
-    font-family: 'Inter', sans-serif; font-weight: 900; font-size: 14vw; letter-spacing: -0.05em; text-transform: uppercase;
+    display: block; text-align: center; margin: 1.25rem 0; line-height: 1;
+    font-family: 'Inter', sans-serif; font-weight: 900; font-size: 9vw; letter-spacing: -0.05em; text-transform: uppercase;
     color: rgba(24,24,27,0.2);                    /* zinc-900 @ 20% */
     -webkit-text-stroke: 1px rgba(255,255,255,0.035);  /* faint blueprint edge so it reads on pure black */
     user-select: none; -webkit-user-select: none; pointer-events: none; white-space: nowrap; overflow: hidden;
   }
 
   /* ═══ FOOTER ═══ */
-  .site-footer { background: #000; padding: 0 24px 64px; }
-  .community-note { max-width: 620px; margin: 0 auto 36px; text-align: center; }
-  .community-note p { font-size: 14px; line-height: 1.75; color: var(--text-muted); margin-bottom: 22px; }
+  .site-footer { background: #000; padding: 0 24px 48px; }
+  .community-note { max-width: 620px; margin: 0 auto 28px; text-align: center; }
+  .community-note p { font-size: 14px; line-height: 1.75; color: var(--text-muted); margin-bottom: 18px; }
   .btn-secondary { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-size: 13px; font-weight: 500; padding: 11px 20px; border: 1px solid var(--line2); border-radius: 999px; background: rgba(255,255,255,0.02); transition: background .15s, border-color .15s; }
   .btn-secondary:hover { background: rgba(255,255,255,0.07); border-color: #3f3f46; }
   .btn-secondary svg { width: 16px; height: 16px; flex-shrink: 0; }
@@ -1270,7 +1270,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
 </main>
 
 <!-- ═══════════════ MINTMOS WATERMARK — sits right above the footer links ═══════════════ -->
-<span class="mm-watermark text-zinc-900/20 font-black text-[14vw] tracking-tighter uppercase text-center select-none block pointer-events-none my-12" aria-hidden="true">MINTMOS</span>
+<span class="mm-watermark text-zinc-900/20 font-black tracking-tighter uppercase text-center select-none block pointer-events-none" aria-hidden="true">MINTMOS</span>
 
 <!-- ═══════════════ FOOTER / COMMUNITY ═══════════════ -->
 <footer class="site-footer">
@@ -3430,13 +3430,13 @@ body.legal-open #aiDrawer{z-index:20250}
 @keyframes spShine{to{background-position:-200% 0}}
 @keyframes spBlink{50%{opacity:0}}
 /* empty state */
-  .sp-empty{margin:auto 0;padding:6vh 0 2vh;text-align:left}
-.sp-hello-mark{width:46px;height:46px;border-radius:14px;border:1px solid #27272a;background:#0a0a0a;display:grid;place-items:center;color:#fff;margin-bottom:22px}
+  .sp-empty{margin:0;padding:28px 0 16px;text-align:left}
+.sp-hello-mark{width:46px;height:46px;border-radius:14px;border:1px solid #27272a;background:#0a0a0a;display:grid;place-items:center;color:#fff;margin-bottom:18px}
 .sp-hello-mark svg{width:24px;height:24px}
 .sp-empty h3{font-size:clamp(26px,4vw,34px);font-weight:500;color:#fff;letter-spacing:-.03em;line-height:1.15;margin:0 0 8px}
 .sp-empty h3 span{color:#71717a}
 .sp-empty p{color:#a1a1aa;font-size:15px;line-height:1.65;max-width:520px;margin:0}
-.sp-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:30px}
+.sp-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:22px}
 .sp-card{display:flex;flex-direction:column;gap:7px;text-align:left;background:#09090b;border:1px solid #1f1f23;border-radius:14px;padding:14px 15px;cursor:pointer;color:#fff;transition:border-color .15s,background .15s}
 .sp-card:hover{border-color:#52525b;background:#0e0e10}
 .sp-card svg{width:18px;height:18px;color:#a1a1aa}
@@ -3516,8 +3516,8 @@ body.legal-open #aiDrawer{z-index:20250}
     .sp-top-tag{display:none}
   }
 @media (max-width:640px){#aiFab span{display:none}#aiFab{padding:13px}.sp-cards{grid-template-columns:1fr}.sp-col{padding:20px 14px 8px;gap:22px}.sp-turn{gap:11px}.sp-av{flex-basis:28px;width:28px;height:28px}}
-#aiDrawer .sp-cards{grid-template-columns:1fr;margin-top:22px}
-#aiDrawer .sp-empty{padding-top:2vh}
+#aiDrawer .sp-cards{grid-template-columns:1fr;margin-top:18px}
+#aiDrawer .sp-empty{padding-top:16px}
 @media (prefers-reduced-motion:reduce){.sp-turn{animation:none}.sp-av.live svg,.sp-think-txt{animation:none}}
 /* ── SPARK TAB: the AI is the whole screen ── */
   body.spark-only .hero, body.spark-only .proof-bar, body.spark-only .footer-cta,
