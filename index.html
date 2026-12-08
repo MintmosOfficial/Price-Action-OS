@@ -3114,15 +3114,32 @@ async function check(u){
  view("load");msg("Checking your access…");var m;
  try{m=await db.collection("members").doc(u.uid).get()}catch(e){view("in");msg("Could not check your access. Refresh and try again.",1);return}
  if(!m.exists){view("code");msg("");return}
- try{await loadVault()}catch(e){console.error(e);view("verify");$("agVerify").hidden=true;msg("Could not load your course. Refresh, or contact support.",1);return}
+ try{await loadVault()}catch(e){console.error(e);localStorage.removeItem("vault_cache");view("load");$("agTitle").textContent="Could not load your course";$("agSub").textContent="";$("agOut").hidden=false;msg("Refresh, or contact support. Details: "+((e&&e.message)||e),1);return}
  unlock(u)}
 async function loadVault(){
- var meta=(await db.collection("vault").doc("meta").get()).data(),c=null,docs;
+ var meta=(await db.collection("vault").doc("meta").get()).data();
+ if(!meta||!Array.isArray(meta.ids))throw new Error("vault/meta is missing or has no ids list");
+ var c=null,docs;
  try{c=JSON.parse(localStorage.getItem("vault_cache")||"null")}catch(e){}
- if(c&&c.v===meta.v)docs=c.docs;else{docs={};await Promise.all(meta.ids.map(function(id){return db.collection("vault").doc(id).get().then(function(d){docs[id]=d.data().j})}));try{localStorage.setItem("vault_cache",JSON.stringify({v:meta.v,docs:docs}))}catch(e){}}
- var P=function(k){return JSON.parse(docs[k])};
- modules.length=0;Object.keys(docs).filter(function(k){return/^m\d+$/.test(k)}).sort().forEach(function(k){modules.push(P(k))});
- executionPanel.length=0;P("panel").filter(Boolean).forEach(function(x){executionPanel.push(x)});setupCards.length=0;P("setups").filter(Boolean).forEach(function(x){setupCards.push(x)});Object.assign(PDFB64,P("pdfs"))}
+ var cacheOk=c&&c.v===meta.v&&c.docs&&meta.ids.every(function(id){return typeof c.docs[id]==="string"});
+ if(cacheOk)docs=c.docs;else{
+  docs={};
+  await Promise.all(meta.ids.map(function(id){return db.collection("vault").doc(id).get().then(function(d){var x=d.exists?d.data():null;if(x&&typeof x.j==="string")docs[id]=x.j;else console.warn("Vault doc missing or has no 'j' string field:",id)})}));
+  if(Object.keys(docs).length===meta.ids.length){try{localStorage.setItem("vault_cache",JSON.stringify({v:meta.v,docs:docs}))}catch(e){}}
+ }
+ var P=function(k,def){
+  if(typeof docs[k]!=="string"){console.warn("Vault doc not available:",k);return def}
+  try{return JSON.parse(docs[k])}catch(e){console.warn("Vault doc is not valid JSON:",k,e);return def}
+ };
+ var mk=Object.keys(docs).filter(function(k){return/^m\d+$/.test(k)}).sort(function(x,y){return parseInt(x.slice(1),10)-parseInt(y.slice(1),10)});
+ modules.length=0;
+ mk.forEach(function(k){var m=P(k,null);if(m)modules.push(m)});
+ var lost=meta.ids.filter(function(id){return/^m\d+$/.test(id)&&typeof docs[id]!=="string"});
+ if(lost.length)console.error("Course modules missing from Firestore vault:",lost.join(", "));
+ if(!modules.length)throw new Error("No course modules could be loaded (missing: "+(lost.join(", ")||"none listed in vault/meta")+")");
+ executionPanel.length=0;(P("panel",[])||[]).filter(Boolean).forEach(function(x){executionPanel.push(x)});
+ setupCards.length=0;(P("setups",[])||[]).filter(Boolean).forEach(function(x){setupCards.push(x)});
+ Object.assign(PDFB64,P("pdfs",{})||{})}
 auth.onAuthStateChanged(check);setInterval(function(){if(auth.currentUser)auth.currentUser.getIdToken().then(function(t){tok=t})},3000000);
 function unlock(u){
  document.documentElement.classList.remove("auth-lock");$("authGate").hidden=true;if(started)return;started=true;
