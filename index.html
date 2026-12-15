@@ -620,6 +620,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
       <button class="tab-btn" data-tab="bonuses" onclick="showTab('bonuses',this)">Bonuses</button>
       <button class="tab-btn" data-tab="mindset" onclick="showTab('mindset',this)">Mindset</button>
       <button class="tab-btn" data-tab="faq" onclick="showTab('faq',this)">FAQ</button>
+      <button class="tab-btn" data-tab="data" onclick="showTab('data',this)">Data</button>
       <button class="tab-btn" data-tab="spark" onclick="showTab('spark',this)">Spark</button>
     </nav>
     <button class="nav-cta" onclick="goToStart()">Discover →</button>
@@ -1219,6 +1220,54 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
   </div>
 </section>
 </div>
+
+<!-- ═══════════════ 10 · DATA CENTER (Phase 1) ═══════════════ -->
+<div class="tab-pane" id="tab-data">
+<section class="band band-a py-24"><div class="wrap">
+<p class="tp-label tracking-widest text-[11px] font-mono text-zinc-500 uppercase"><b>10</b> &nbsp;/&nbsp; Data</p>
+<h2 class="sec-heading font-medium text-white">Data Center</h2>
+<p class="lede">Back up, verify, restore and inspect the study data stored in this browser. Nothing here changes your records unless you confirm an action. Educational tool, not financial advice.</p>
+
+<div class="lab-card dc-card"><h3>Storage and sync status</h3>
+<div id="dcStatus" class="dc-body"></div>
+<div style="margin-top:12px"><button type="button" class="pj-b" id="dcRefresh">Refresh status</button></div></div>
+
+<div class="lab-card dc-card"><h3>Export a backup</h3>
+<p class="sub">Choose what to include. The file contains a manifest with a SHA-256 hash for every item so it can be verified before a restore. Screenshots (device-only) are not included. Sign-in data, cached course content and sync timestamps are never exported.</p>
+<div id="dcExpCats" class="dc-cats"></div>
+<div style="margin-top:12px"><button type="button" class="pj-b pri" id="dcExport">Download backup (JSON)</button></div>
+<div class="lab-out" id="dcExpOut" role="status"></div></div>
+
+<div class="lab-card dc-card"><h3>Verify and restore a backup</h3>
+<p class="sub">Loading a file only reads it. Verification runs first, then a preview shows exactly what would change. Nothing is written until you confirm. Restore replaces whole items; items not in the file are left alone.</p>
+<div><button type="button" class="pj-b" id="dcPick">Choose backup file…</button><input type="file" id="dcFile" accept=".json,application/json" hidden></div>
+<div class="lab-out" id="dcVerOut" role="status" aria-live="polite"></div>
+<div id="dcPrev" class="dc-body"></div>
+<div id="dcRsBox" hidden>
+<label class="dc-chk"><input type="checkbox" id="dcRsOk"> I understand the items marked “replaces” will be overwritten with the file’s versions.</label>
+<div style="margin-top:10px"><button type="button" class="pj-b pri" id="dcRsApply" disabled>Restore now</button></div></div>
+<div class="lab-out" id="dcRsOut" role="status" aria-live="polite"></div>
+<p class="sub" id="dcSnapWrap" hidden>Pre-restore snapshot: <a id="dcSnapLink" href="#" download="">download</a></p></div>
+
+<div class="lab-card dc-card"><h3>Duplicate report (read-only)</h3>
+<div id="dcDup" class="dc-body"></div></div>
+
+<div class="lab-card dc-card"><h3>Clear data</h3>
+<p class="sub">Removes the selected items from this browser only. Download a backup first. Cached course content, sign-in data and the sync timestamp are never cleared.</p>
+<div id="dcClrCats" class="dc-cats"></div>
+<div style="margin-top:10px"><button type="button" class="pj-b" id="dcClrBk">Download a backup of the selection first</button></div>
+<label class="pj-l" style="margin-top:12px">Type DELETE to confirm<input id="dcClrTxt" class="lab-in" type="text" autocomplete="off" maxlength="10"></label>
+<div style="margin-top:10px"><button type="button" class="pj-b" id="dcClrGo" disabled>Clear selected data</button></div>
+<div class="lab-out" id="dcClrOut" role="status" aria-live="polite"></div>
+<div class="dc-note" id="dcClrNote"></div></div>
+
+<div class="lab-card dc-card"><h3>What syncs and what stays on this device</h3>
+<p class="sub">Generated from the keys actually present in this browser and the rule the sync code uses.</p>
+<div id="dcPriv" class="dc-body"></div></div>
+
+<div class="lab-card dc-card"><h3>Schema versions and rule registry</h3>
+<div id="dcSchema" class="dc-body"></div></div>
+</div></section></div>
 
 <!-- ═══════════════ 09 · MINTMOS SPARK — AI co-pilot workspace ═══════════════ -->
 <div class="tab-pane" id="tab-spark">
@@ -4131,5 +4180,304 @@ document.addEventListener("input",function(e){var t=e.target;if(!t.matches||!t.m
   D.refresh();
 })();
 </script>
+<style id="dataCss">
+/* Phase 1: Data Center. Reuses the existing tokens (--card, --line, --mono, --lime) and .lab-card/.pj-* controls */
+#tab-data .dc-card{margin-top:20px}
+#tab-data .dc-card:first-of-type{margin-top:24px}
+#tab-data .dc-body{font-size:13.5px;color:#d4d4d8;overflow-x:auto}
+#tab-data .dc-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px}
+#tab-data .dc-tbl th{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#71717a;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line2)}
+#tab-data .dc-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+#tab-data .dc-tbl td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+#tab-data .dc-scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+#tab-data .dc-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px;margin-top:10px}
+#tab-data .dc-chk,#tab-data .dc-cats label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:#d4d4d8;line-height:1.4}
+#tab-data .dc-ok{color:var(--lime)}#tab-data .dc-warn{color:#f59e0b}#tab-data .dc-bad{color:#ef4444}
+#tab-data .dc-bar{height:8px;background:#18181b;border-radius:999px;overflow:hidden;margin:6px 0 4px}
+#tab-data .dc-bar i{display:block;height:100%;background:#4ade80}
+#tab-data .dc-bar.w i{background:#f59e0b}#tab-data .dc-bar.b i{background:#ef4444}
+#tab-data .dc-note{margin-top:10px;font-size:12.5px;line-height:1.55;color:#a1a1aa}
+#tab-data .dc-pill{display:inline-block;font:500 10.5px var(--mono);letter-spacing:.06em;border:1px solid #27272a;border-radius:999px;padding:2px 9px;color:#a1a1aa}
+@media (max-width:640px){#tab-data .dc-cats{grid-template-columns:1fr}}
+</style>
+
+<script id="paosPhase1">
+/* ═════════ PHASE 1: FOUNDATIONS (rule registry, versioned record store, screenshot store, Data Center) ═════════
+   Additive only. No existing script, key name or value format is changed. The sign-in / vault / sync script is NOT edited.
+   New globals: PAOS_RULES (read-only), PAOS_DB (append-only versioned stores), PAOS_MEDIA (IndexedDB, device-only), PAOS_DATA (Data Center).
+   New keys: paos_db_meta_v1 and paos_db_<store> (only when a later phase registers a store). IndexedDB: paos_media_v1. */
+(function(){
+"use strict";
+var APP_SCHEMA="paos-data-1", MANIFEST_V=1, SYNC_LIMIT=900000, LS_QUOTA_CHARS=5000000, WARN_PCT=80;
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var LGet=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+var LKeys=function(){var a=[];try{for(var i=0;i<localStorage.length;i++)a.push(localStorage.key(i))}catch(e){}return a.sort()};
+var fmt=function(n){return n>=1048576?(n/1048576).toFixed(2)+" MB":n>=1024?(n/1024).toFixed(1)+" KB":n+" B"};
+var nowIso=function(){return new Date().toISOString()};
+
+/* ───────── 1. RULE REGISTRY (read-only). Values are copied from the vault only where the lesson states them as rules.
+   status: approved | provisional | pending. Pending entries carry no value on purpose (nothing is invented). ───────── */
+var R=function(id,name,value,src,status,note){return Object.freeze({id:id,name:name,value:value,source:src,status:status,note:note||"",version:"0.1",updated:"2026-12-15"})};
+var RULES=Object.freeze([
+ R("RR_MIN","Minimum planned risk-to-reward",2,"M04[6]; M05[7]; M06[2]","approved","At least 1:2 from intended entry to structural stop and nearest valid target"),
+ R("CONFIRM_BODY_MIN_PCT","Confirmation candle minimum body (% of range)",50,"M05[7]; M05[8]","approved","Zero-range candle also fails"),
+ R("RISK_RANGE_PCT","Normal risk range per trade (%)",Object.freeze([1,2]),"M06[1]","approved"),
+ R("RISK_REDUCED_PCT","Reduced risk after three consecutive losses (%)",0.5,"M06[1]; M06[4]","approved"),
+ R("LOSS_TRIGGER_COUNT","Consecutive completed losses that trigger reduced risk",3,"M06[4]","approved"),
+ R("RECOVERY_WIN_COUNT","Consecutive completed wins to resume normal risk",2,"M06[4]","approved"),
+ R("DRAWDOWN_PAUSE_PCT","Account drawdown that pauses new trades (%)",10,"M06[4]","approved","Reference method is pending (see DRAWDOWN_REFERENCE)"),
+ R("DRAWDOWN_PAUSE_HOURS","Minimum pause after the drawdown trigger (hours)",48,"M06[4]","approved","Mandatory journal review required"),
+ R("SIZE_ROUNDING","Position-size rounding",'down',"M06[3]","approved","Round down to the permitted increment, never up"),
+ R("NEWS_WINDOW_MIN","Restricted window around relevant high-impact scheduled news (minutes before and after)",30,"M05[7]","approved"),
+ R("ZONE_TOUCH_GLOBAL_MAX","Post-formation touches allowed by the global rule",2,"M05[7]","approved","Disqualified after more than two touches where no stricter first-approach rule applies; Setup Two allows none"),
+ R("SESSION_LONDON","London execution window",Object.freeze({start:"08:00",end:"12:00",tz:"Europe/London"}),"M05[4]","approved"),
+ R("SESSION_NEW_YORK","PA.OS New York execution window (expressed in London time)",Object.freeze({start:"13:30",end:"17:00",tz:"Europe/London"}),"M05[4]","approved","Convert per date with IANA zones; never a fixed UTC offset"),
+ R("DAILY_TRADE_MAX","Daily trade ceiling",3,"M08[0]","approved","A ceiling, not a target; counting convention is pending (see DAILY_COUNT_CONVENTION)"),
+ R("SCORECARD_POINTS","Provisional Scorecard maximum points",Object.freeze({trend:2,level:7,signal:2,total:11}),"M11[23]","provisional","Research classification pending validation"),
+ R("SCORECARD_GRADES","Provisional grade bands (descriptive)",Object.freeze({"A+":[9,11],"A":[6,8],"Below":[0,5]}),"M11[26]","provisional","Not trade-selection thresholds; never used for sizing"),
+ R("RUBRIC_WEIGHTS","Competency rubric weights (%)",Object.freeze({context:15,tls_setup:20,liquidity_location_confirmation:15,stop_target_risk:15,scorecard:10,trade_no_trade:15,review_documentation:10}),"M12[12]","approved"),
+ R("RUBRIC_PASS_PCT","Competency pass standard (%) with no critical failure",80,"M12[12]","approved","Blueprint wording conflicts; owner decision Q-03"),
+ R("TLS_TWO_OF_THREE","T.L.S. treatment when exactly two factors pass",null,"M05[5]","pending","Vault table and narrative disagree; owner decision Q-01"),
+ R("RISK_DEFAULT_PCT","Default risk percentage and conditions for 1.5% / 2%",null,"M06[1]","pending","Vault: proposed policy, not approved"),
+ R("BREAKEVEN_STREAK","Break-even effect on loss and recovery sequences",null,"M06[4]","pending","Vault: proposed policy, not approved"),
+ R("DRAWDOWN_REFERENCE","Reference for the 10% drawdown (high-water mark, balance or equity, floating losses, deposits)",null,"M06[4]","pending","Vault: proposed policy, not approved"),
+ R("PAUSE_END_CONDITION","What ends the 48-hour pause",null,"M06[4]","pending","Vault does not define a separate recovery requirement"),
+ R("DAILY_COUNT_CONVENTION","How trades are counted toward the daily ceiling",null,"M08[0]","pending","Requires formal approval")
+]);
+var PAOS_RULES=Object.freeze({
+ version:"0.1", list:function(){return RULES.slice()},
+ get:function(id){for(var i=0;i<RULES.length;i++)if(RULES[i].id===id)return RULES[i];return null},
+ selfCheck:function(){var bad=[];RULES.forEach(function(r){var m=[];["id","name","source","status","version"].forEach(function(f){if(!r[f])m.push(f)});
+   if(["approved","provisional","pending"].indexOf(r.status)<0)m.push("status value");
+   if(r.status==="pending"&&r.value!==null)m.push("pending entry must not carry a value");
+   if(r.status!=="pending"&&(r.value===null||r.value===undefined))m.push("value");
+   if(m.length)bad.push({id:r.id||"(no id)",missing:m})});
+  var w=RULES.filter(function(r){return r.id==="RUBRIC_WEIGHTS"})[0];if(w){var s=0;for(var k in w.value)s+=w.value[k];if(s!==100)bad.push({id:"RUBRIC_WEIGHTS",missing:["weights sum to "+s]})}
+  var p=RULES.filter(function(r){return r.id==="SCORECARD_POINTS"})[0];if(p&&p.value.trend+p.value.level+p.value.signal!==p.value.total)bad.push({id:"SCORECARD_POINTS",missing:["points do not sum to total"]});
+  var seen={};RULES.forEach(function(r){if(seen[r.id])bad.push({id:r.id,missing:["duplicate id"]});seen[r.id]=1});
+  return{ok:!bad.length,problems:bad,count:RULES.length}}
+});
+window.PAOS_RULES=PAOS_RULES;
+
+/* ───────── 2. VERSIONED, APPEND-ONLY RECORD STORES. A later phase registers its stores; none are created now. ───────── */
+var META_KEY="paos_db_meta_v1";
+var DB={
+ datasets:Object.freeze(["Backtest","Forward-Test","Demo","Live","Unclassified"]),   /* provisional list, owner decision Q-13 */
+ _meta:function(){var m=null;try{m=JSON.parse(LGet(META_KEY)||"null")}catch(e){}if(!m||typeof m!=="object"||!m.stores)m={v:1,stores:{},migrations:[]};return m},
+ _writeMeta:function(m){try{localStorage.setItem(META_KEY,JSON.stringify(m));return true}catch(e){return false}},
+ _key:function(n){return"paos_db_"+n},
+ _read:function(n){var d=null;try{d=JSON.parse(LGet(DB._key(n))||"null")}catch(e){}return d&&Array.isArray(d.records)?d:null},
+ _write:function(n,d){try{localStorage.setItem(DB._key(n),JSON.stringify(d));return{ok:true}}catch(e){return{ok:false,error:"Storage is full or unavailable. Export a backup and free space."}}},
+ register:function(name,opts){opts=opts||{};if(!/^[a-z0-9_]{1,40}$/.test(name))return{ok:false,error:"Invalid store name"};
+   var m=DB._meta(),schema=opts.schema|0||1;if(m.stores[name]){return m.stores[name].schema===schema?{ok:true,existed:true}:{ok:false,error:"Store exists with schema "+m.stores[name].schema+"; run a migration"}}
+   m.stores[name]={schema:schema,datasetScoped:!!opts.datasetScoped,registered:nowIso()};
+   if(!DB._writeMeta(m))return{ok:false,error:"Could not save store registry"};
+   if(!DB._read(name)){var w=DB._write(name,{schema:schema,records:[]});if(!w.ok)return w}return{ok:true}},
+ stores:function(){return DB._meta().stores},
+ schemaVersion:function(n){var s=DB._meta().stores[n];return s?s.schema:null},
+ _validate:function(n,rec){var s=DB._meta().stores[n];if(!s)return"Unknown store";
+   if(s.datasetScoped&&DB.datasets.indexOf(rec.dataset)<0)return"dataset must be one of: "+DB.datasets.join(", ");return""},
+ append:function(n,rec){var d=DB._read(n);if(!d)return{ok:false,error:"Store not registered"};rec=Object.assign({},rec);
+   var err=DB._validate(n,rec);if(err)return{ok:false,error:err};
+   rec._id="r_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);rec._rev=1;rec._created=nowIso();
+   d.records.push(rec);var w=DB._write(n,d);return w.ok?{ok:true,record:rec}:w},
+ amend:function(n,id,patch,reason){if(!reason||!String(reason).trim())return{ok:false,error:"A reason is required to amend a record"};
+   var d=DB._read(n);if(!d)return{ok:false,error:"Store not registered"};
+   var cur=null;d.records.forEach(function(r){if(r._id===id&&(!cur||r._rev>cur._rev))cur=r});if(!cur)return{ok:false,error:"Record not found"};
+   var next=Object.assign({},cur,patch||{});next._id=id;next._rev=cur._rev+1;next._created=cur._created;next._amended=nowIso();next._reason=String(reason).slice(0,300);
+   var err=DB._validate(n,next);if(err)return{ok:false,error:err};
+   d.records.push(next);var w=DB._write(n,d);return w.ok?{ok:true,record:next}:w},   /* earlier revisions are kept; there is no delete */
+ all:function(n){var d=DB._read(n);return d?d.records.slice():[]},
+ current:function(n){var by={},order=[];DB.all(n).forEach(function(r){if(!by[r._id])order.push(r._id);if(!by[r._id]||r._rev>by[r._id]._rev)by[r._id]=r});return order.map(function(i){return by[i]})},
+ history:function(n,id){return DB.all(n).filter(function(r){return r._id===id}).sort(function(a,b){return a._rev-b._rev})},
+ migrate:function(n,toSchema,fn){var m=DB._meta(),s=m.stores[n],d=DB._read(n);if(!s||!d)return{ok:false,error:"Store not registered"};
+   if(toSchema<=s.schema)return{ok:false,error:"Target schema must be newer"};
+   var out;try{out=fn(d.records.map(function(r){return JSON.parse(JSON.stringify(r))}))}catch(e){return{ok:false,error:"Migration function failed: "+e.message}}
+   if(!Array.isArray(out)||out.length<d.records.length)return{ok:false,error:"Migration may not drop records"};
+   var w=DB._write(n,{schema:toSchema,records:out});if(!w.ok)return w;
+   m.migrations.push({store:n,from:s.schema,to:toSchema,at:nowIso(),before:d.records.length,after:out.length});s.schema=toSchema;DB._writeMeta(m);return{ok:true}}
+};
+window.PAOS_DB=DB;
+
+/* ───────── 3. SCREENSHOT STORE (IndexedDB, device-only: never synced, never in the JSON backup) ───────── */
+var MEDIA={MAX_BYTES:2*1024*1024,WARN_TOTAL:50*1024*1024,_db:null,
+ _open:function(){if(MEDIA._db)return MEDIA._db;MEDIA._db=new Promise(function(res,rej){if(!window.indexedDB){rej(new Error("IndexedDB is not available"));return}
+   var q=indexedDB.open("paos_media_v1",1);q.onupgradeneeded=function(){var s=q.result.createObjectStore("shots",{keyPath:"id"});s.createIndex("ref","ref",{unique:false})};
+   q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error||new Error("IndexedDB error"))}});return MEDIA._db},
+ _tx:function(mode,fn){return MEDIA._open().then(function(db){return new Promise(function(res,rej){var t=db.transaction("shots",mode),s=t.objectStore("shots"),out=fn(s);t.oncomplete=function(){res(out&&"result"in out?out.result:undefined)};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error||new Error("aborted"))}})})},
+ put:function(blob,meta){meta=meta||{};if(!blob||!blob.size)return Promise.resolve({ok:false,error:"Empty file"});
+   if(!/^image\//.test(blob.type||""))return Promise.resolve({ok:false,error:"Only image files are accepted"});
+   if(blob.size>MEDIA.MAX_BYTES)return Promise.resolve({ok:false,error:"Image is larger than "+fmt(MEDIA.MAX_BYTES)});
+   var rec={id:"s_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),ref:String(meta.ref||"").slice(0,80),name:String(meta.name||"").slice(0,120),type:blob.type,size:blob.size,created:nowIso(),blob:blob};
+   return MEDIA._tx("readwrite",function(s){s.put(rec)}).then(function(){return{ok:true,id:rec.id}}).catch(function(e){return{ok:false,error:"Could not save the image: "+(e&&e.message||e)}})},
+ get:function(id){return MEDIA._tx("readonly",function(s){return s.get(id)})},
+ remove:function(id){return MEDIA._tx("readwrite",function(s){s.delete(id)})},
+ list:function(){return MEDIA._tx("readonly",function(s){return s.getAll()}).then(function(a){return(a||[]).map(function(r){return{id:r.id,ref:r.ref,name:r.name,type:r.type,size:r.size,created:r.created}})})},
+ usage:function(){return MEDIA.list().then(function(a){var b=0;a.forEach(function(r){b+=r.size});return{count:a.length,bytes:b,warn:b>=MEDIA.WARN_TOTAL*WARN_PCT/100}}).catch(function(){return{count:0,bytes:0,unavailable:true}})}
+};
+window.PAOS_MEDIA=MEDIA;
+
+/* ───────── 4. KEY MAP, CATEGORIES, HASHING ───────── */
+var CATS=[
+ {id:"journal",label:"Trade journal",re:/^paos_journal_v1$/,def:true,json:"array-or-obj"},
+ {id:"lab",label:"Lab records (Scorecard, Expectancy)",re:/^paos_lab_/,def:true,json:true},
+ {id:"drills",label:"Decision drills",re:/^paos_dr_d\d+$/,def:true,json:true},
+ {id:"progress",label:"Lesson and quiz progress",re:/^paos_(pl|qr|quiz)_/,def:true,json:false},
+ {id:"sheets",label:"Required-output sheets",re:/^paos_sheet_/,def:true,json:true},
+ {id:"notes",label:"Notes and highlights",re:/^paos_(notes|hl)_/,def:true,json:false},
+ {id:"checks",label:"Checklists",re:/^paos_chk_/,def:true,json:true},
+ {id:"settings",label:"Reader settings",re:/^paos_reader_size$/,def:true,json:false},
+ {id:"newdb",label:"New record databases (versioned stores)",re:/^paos_db_/,def:true,json:true},
+ {id:"spark",label:"Spark chat history (may contain private text)",re:/^paos_spark_chats_v1$/,def:false,json:true},
+ {id:"other",label:"Other paos_ data",re:/^paos_/,def:true,json:false}
+];
+var NEVER=/^(paos_sync_t|vault_cache|el_pending|paos_r)$/;   /* never exported, restored or cleared */
+function catOf(k){if(typeof k!=="string"||NEVER.test(k))return null;for(var i=0;i<CATS.length;i++)if(CATS[i].re.test(k))return CATS[i].id;return null}
+function catLabel(id){for(var i=0;i<CATS.length;i++)if(CATS[i].id===id)return CATS[i].label;return id}
+function syncClass(k){return k.indexOf("paos_")===0&&k!=="paos_sync_t"?"synced":"device-only"}   /* mirrors the existing sync rule */
+function recCount(v){try{var o=JSON.parse(v);if(Array.isArray(o))return o.length;if(o&&typeof o==="object"){if(Array.isArray(o.trades))return o.trades.length;if(Array.isArray(o.chats))return o.chats.length;if(Array.isArray(o.records))return o.records.length;return Object.keys(o).length}}catch(e){}return null}
+function sha(s){if(!(window.crypto&&crypto.subtle))return Promise.reject(new Error("This browser cannot compute SHA-256 here (needs a secure page)."));
+ return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
+function download(name,text,type){var u=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function stamp(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())}
+
+/* ───────── 5. EXPORT ───────── */
+function buildBackup(catIds){var keys=LKeys().filter(function(k){var c=catOf(k);return c&&catIds.indexOf(c)>=0});
+ var data={},man={app:"PAOS-backup",manifestVersion:MANIFEST_V,appSchema:APP_SCHEMA,created:nowIso(),categories:catIds.slice(),keys:{},excluded:["paos_sync_t","vault_cache","el_pending","paos_r","screenshots (IndexedDB)"],note:"Hashes detect corruption and accidental edits. They are not a signature: anyone able to edit this file can also recompute them."};
+ return Promise.all(keys.map(function(k){var v=LGet(k);if(v===null)return null;data[k]=v;return sha(v).then(function(h){man.keys[k]={category:catOf(k),chars:v.length,records:recCount(v),sha256:h}})})).then(function(){return{manifest:man,data:data}})}
+
+/* ───────── 6. VERIFY (read-only) ───────── */
+function jsonOk(k,v){var c=catOf(k),ci=null;for(var i=0;i<CATS.length;i++)if(CATS[i].id===c)ci=CATS[i];
+ var needs=ci&&ci.json||/^paos_(qr|hl)_/.test(k);if(!needs)return"";try{var o=JSON.parse(v);if(k==="paos_journal_v1"&&!Array.isArray(o))return"the journal must be a list of trades";return""}catch(e){return"its content is not valid data"}}
+function verifyBackup(obj){var P=[],W=[],keys=[];
+ if(!obj||typeof obj!=="object"||!obj.manifest||typeof obj.data!=="object"||!obj.data)return Promise.resolve({ok:false,problems:["This is not a Price Action OS backup file (manifest or data section is missing)."],warnings:[],keys:[]});
+ var m=obj.manifest;if(m.app!=="PAOS-backup")P.push("This file was not created by the Price Action OS Data Center.");
+ if(m.manifestVersion!==MANIFEST_V)P.push("This backup uses manifest version "+esc(m.manifestVersion)+". This app understands version "+MANIFEST_V+" only.");
+ if(m.appSchema!==APP_SCHEMA)W.push("Data schema in the file is “"+esc(m.appSchema)+"”; this app uses “"+APP_SCHEMA+"”.");
+ if(!m.keys||typeof m.keys!=="object"){P.push("The manifest has no list of items.");return Promise.resolve({ok:false,problems:P,warnings:W,keys:[]})}
+ var listed=Object.keys(m.keys),present=Object.keys(obj.data);
+ present.forEach(function(k){if(!m.keys[k])P.push("“"+k+"” is in the file but not listed in the manifest. The file was changed after it was created.")});
+ var checks=listed.map(function(k){
+   if(!(k in obj.data)){P.push("“"+k+"” is listed in the manifest but missing from the file.");return null}
+   var v=obj.data[k];if(typeof v!=="string"){P.push("“"+k+"” does not contain stored text.");return null}
+   if(catOf(k)===null){P.push("“"+k+"” is not an item a backup may contain, so it will never be restored.");return null}
+   var je=jsonOk(k,v);if(je)P.push("“"+k+"” cannot be restored because "+je+".");
+   return sha(v).then(function(h){if(h!==m.keys[k].sha256)P.push("“"+k+"” does not match its recorded checksum. It was changed or damaged after the backup was made.");
+     else if(m.keys[k].chars!==v.length)P.push("“"+k+"” has a different length from the manifest.");keys.push(k)})}).filter(Boolean);
+ return Promise.all(checks).then(function(){return{ok:!P.length,problems:P,warnings:W,keys:keys.sort(),count:listed.length}}).catch(function(e){return{ok:false,problems:[String(e.message||e)],warnings:W,keys:[]}})}
+
+/* ───────── 7. PREVIEW (read-only) ───────── */
+function dupTrades(arr){var by={};arr.forEach(function(t){if(!t||typeof t!=="object")return;var k=[t.d,t.p,t.dir,t.s,t.r,t.pnl,t.risk,t.rules,t.emo,t.mk,t.note].join("|");by[k]=(by[k]||0)+1});var g=0,x=0;Object.keys(by).forEach(function(k){if(by[k]>1){g++;x+=by[k]-1}});return{groups:g,extra:x}}
+function previewRows(obj,keys){return keys.map(function(k){var fileV=obj.data[k],nowV=LGet(k),st=nowV===null?"creates":(nowV===fileV?"identical":"replaces");
+ var row={key:k,category:catOf(k),status:st,fileRecords:recCount(fileV),nowRecords:nowV===null?null:recCount(nowV),fileChars:fileV.length,nowChars:nowV===null?0:nowV.length,dups:null};
+ if(k==="paos_journal_v1"){try{row.dups=dupTrades(JSON.parse(fileV)).extra}catch(e){}}return row})}
+
+/* ───────── 8. APPLY (atomic with rollback) ───────── */
+function applyRestore(obj,keys){var prev={},done=[],snap={manifest:{app:"PAOS-pre-restore-snapshot",manifestVersion:MANIFEST_V,appSchema:APP_SCHEMA,created:nowIso(),keys:{}},data:{}};
+ keys.forEach(function(k){var v=LGet(k);prev[k]=v;if(v!==null)snap.data[k]=v});
+ return Promise.all(Object.keys(snap.data).map(function(k){return sha(snap.data[k]).then(function(h){snap.manifest.keys[k]={category:catOf(k),chars:snap.data[k].length,records:recCount(snap.data[k]),sha256:h}})})).then(function(){
+   var text=JSON.stringify(snap);var out={snapshotKeys:Object.keys(snap.data).length,snapshotText:text,snapshotName:"paos-pre-restore-"+stamp()+".json"};
+   try{
+     keys.forEach(function(k){localStorage.setItem(k,obj.data[k]);done.push(k);if(LGet(k)!==obj.data[k])throw new Error("Could not confirm the saved value of “"+k+"”.")});
+     out.ok=true;out.written=done.length;return out
+   }catch(e){var rbFail=[];done.forEach(function(k){try{if(prev[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,prev[k])}catch(x){rbFail.push(k)}});
+     /* the key being written when the error was thrown may also have partially changed */
+     keys.forEach(function(k){if(done.indexOf(k)<0&&LGet(k)!==prev[k]){try{if(prev[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,prev[k])}catch(x){rbFail.push(k)}}});
+     out.ok=false;out.error=(e&&e.message)||"Storage error";out.rollbackFailed=rbFail;return out}})}
+
+/* ───────── 9. UI ───────── */
+var LOADED=null;
+function catBoxes(host,prefix){var h="";CATS.forEach(function(c){h+='<label><input type="checkbox" data-c="'+c.id+'"'+(c.def?" checked":"")+"> <span>"+esc(c.label)+"</span></label>"});$(host).innerHTML=h}
+function picked(host){return Array.prototype.map.call($(host).querySelectorAll("input:checked"),function(i){return i.dataset.c})}
+function tbl(head,rows,cls){return'<div class="dc-scroll"><table class="dc-tbl"><thead><tr>'+head.map(function(h){return"<th>"+esc(h)+"</th>"}).join("")+"</tr></thead><tbody>"+rows.join("")+"</tbody></table></div>"}
+
+function renderStatus(){var keys=LKeys(),rows=[],tot=0,syncChars=0,sy={};
+ keys.forEach(function(k){var v=LGet(k)||"";var n=k.length+v.length;tot+=n;if(syncClass(k)==="synced")sy[k]=v;rows.push({k:k,n:n,c:syncClass(k)})});
+ try{syncChars=JSON.stringify(sy).length}catch(e){}
+ rows.sort(function(a,b){return b.n-a.n});
+ var pct=tot/LS_QUOTA_CHARS*100,cls=pct>=100?"b":pct>=WARN_PCT?"w":"";
+ var sp=syncChars/SYNC_LIMIT*100,scls=sp>=100?"b":sp>=WARN_PCT?"w":"";
+ var last=+(LGet("paos_sync_t")||0);
+ var h='<p><b>Browser storage</b>: '+tot.toLocaleString()+' of about '+LS_QUOTA_CHARS.toLocaleString()+' characters ('+pct.toFixed(1)+'%). <span class="dc-pill">approximate limit</span></p><div class="dc-bar '+cls+'"><i style="width:'+Math.min(100,pct).toFixed(1)+'%"></i></div>';
+ if(pct>=WARN_PCT)h+='<p class="dc-warn"><b>Warning:</b> browser storage is '+(pct>=100?"full":"above "+WARN_PCT+"% of the approximate limit")+'. Export a backup, then remove data you no longer need. New saves may fail.</p>';
+ h+='<p style="margin-top:14px"><b>Cloud sync snapshot</b>: '+syncChars.toLocaleString()+' of '+SYNC_LIMIT.toLocaleString()+' characters ('+sp.toFixed(1)+'%).</p><div class="dc-bar '+scls+'"><i style="width:'+Math.min(100,sp).toFixed(1)+'%"></i></div>';
+ if(sp>=100)h+='<p class="dc-bad"><b>Over the sync limit:</b> the existing sync skips uploading while the synced data is above '+SYNC_LIMIT.toLocaleString()+' characters. Your data stays on this device only until it is reduced. Nothing tells you this elsewhere in the app.</p>';
+ else if(sp>=WARN_PCT)h+='<p class="dc-warn"><b>Warning:</b> the synced data is close to the limit above which uploading silently stops.</p>';
+ h+='<p>Last successful sync from this device: <b>'+(last?esc(new Date(last).toLocaleString()):"none recorded")+'</b>. The current sync keeps no conflict list: when two devices change data, the most recent upload wins. A sync-conflict warning is therefore not available yet.</p>';
+ h+=tbl(["Item","Characters","Where it goes"],rows.slice(0,60).map(function(r){return"<tr><td>"+esc(r.k)+'</td><td class="n">'+r.n.toLocaleString()+"</td><td>"+(r.c==="synced"?"Synced to your account":"This device only")+"</td></tr>"}))+(rows.length>60?'<p class="sub">Showing the 60 largest of '+rows.length+" items.</p>":"");
+ $("dcStatus").innerHTML=h;
+ MEDIA.usage().then(function(u){var el=document.createElement("p");el.style.marginTop="12px";el.innerHTML="<b>Screenshots (this device only)</b>: "+(u.unavailable?"not available in this browser.":u.count+" stored, "+fmt(u.bytes)+"."+(u.warn?' <span class="dc-warn">Above '+WARN_PCT+"% of the suggested "+fmt(MEDIA.WARN_TOTAL)+" total.</span>":""));$("dcStatus").appendChild(el)});
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(e){if(!e||!e.quota)return;var el=document.createElement("p");el.className="sub";el.textContent="Browser-reported total storage for this site (all kinds): "+fmt(e.usage||0)+" of about "+fmt(e.quota)+".";$("dcStatus").appendChild(el)}).catch(function(){})}
+
+function renderDup(){var raw=LGet("paos_journal_v1"),h="";
+ if(raw===null)h="<p>No journal entries are stored yet.</p>";
+ else{var a=[];try{a=JSON.parse(raw)}catch(e){}if(!Array.isArray(a))h='<p class="dc-warn">The stored journal could not be read as a list.</p>';
+  else{var by={};a.forEach(function(t,i){if(!t||typeof t!=="object")return;var k=[t.d,t.p,t.dir,t.s,t.r,t.pnl,t.risk,t.rules,t.emo,t.mk,t.note].join("|");(by[k]=by[k]||[]).push(i+1)});
+   var g=Object.keys(by).filter(function(k){return by[k].length>1});
+   h="<p>"+a.length+" journal entries checked. "+(g.length?'<span class="dc-warn">'+g.length+" group(s) of identical entries found.</span>":'<span class="dc-ok">No identical entries.</span>')+"</p>";
+   if(g.length)h+=tbl(["Entries (row numbers)","Date","Pair","Result R"],g.map(function(k){var f=a[by[k][0]-1];return"<tr><td>"+esc(by[k].join(", "))+"</td><td>"+esc(f.d)+"</td><td>"+esc(f.p)+'</td><td class="n">'+esc(f.r)+"</td></tr>"}))}}
+ h+='<p class="dc-note">Rule used: two entries are duplicates only when date, pair, direction, setup, R, P&amp;L, risk, rules-followed, emotion, mistake and note are all identical. The app had no earlier duplicate rule, so this one is proposed for owner review. No record is changed. Opportunity records do not exist yet.</p>';
+ $("dcDup").innerHTML=h}
+
+function renderPrivacy(){var keys=LKeys(),by={synced:{},"device-only":{}};
+ keys.forEach(function(k){var c=syncClass(k),cat=catOf(k)||(k==="paos_sync_t"?"sync timestamp":k==="vault_cache"?"cached course content":k==="el_pending"?"sign-in link email":k==="cts_tv_v1"?"chart settings":"other");(by[c][cat]=by[c][cat]||[]).push(k)});
+ function list(o){return Object.keys(o).sort().map(function(c){var l=catLabel(c);return"<tr><td>"+esc(l)+'</td><td class="n">'+o[c].length+"</td><td>"+esc(o[c].slice(0,3).join(", "))+(o[c].length>3?", …":"")+"</td></tr>"})}
+ var h="<p><b>Synced to your account</b> (every browser item whose name starts with <code>paos_</code>, except <code>paos_sync_t</code>). The sync is not chunked: it sends one combined snapshot, and stops silently above "+SYNC_LIMIT.toLocaleString()+" characters.</p>"+tbl(["Kind of data","Items","Examples"],list(by.synced).length?list(by.synced):['<tr><td colspan="3">Nothing stored yet</td></tr>']);
+ h+='<p style="margin-top:14px"><b>This device only</b></p>'+tbl(["Kind of data","Items","Examples"],list(by["device-only"]).length?list(by["device-only"]):['<tr><td colspan="3">Nothing stored yet</td></tr>']);
+ h+='<p style="margin-top:14px"><b>Chunked items</b>: none. The current sync does not split data into chunks.</p><p><b>Screenshots</b> (IndexedDB <code>paos_media_v1</code>): this device only, never synced, <b>not</b> included in the JSON backup. Clearing browser data removes them.</p><p><b>Backups never include</b>: sign-in data, cached course content, sync timestamps, or tokens. Spark chat history is excluded unless you tick it.</p>';
+ $("dcPriv").innerHTML=h}
+
+function renderSchema(){var j=LGet("paos_journal_v1"),jc=null,jd="",jh="";try{var a=JSON.parse(j||"null");if(Array.isArray(a)){jc=a.length;var ds=a.map(function(t){return t&&t.d}).filter(Boolean).sort();jd=ds.length?ds[0]+" to "+ds[ds.length-1]:""}}catch(e){}
+ var st=DB.stores(),sk=Object.keys(st),chk=PAOS_RULES.selfCheck();
+ var h="<table class='dc-tbl'><tbody><tr><td>Backup data schema</td><td class='n'>"+APP_SCHEMA+"</td></tr><tr><td>Backup manifest version</td><td class='n'>"+MANIFEST_V+"</td></tr><tr><td>Journal backup format (existing)</td><td class='n'>PAOS-journal, schema 1</td></tr><tr><td>Record-store registry</td><td class='n'>"+(sk.length?sk.map(function(n){return esc(n)+" v"+st[n].schema}).join(", "):"no stores registered yet")+"</td></tr></tbody></table>";
+ h+="<p style='margin-top:14px'><b>Existing journal (read-only view)</b>: "+(jc===null?"no entries.":jc+" entries"+(jd?" ("+esc(jd)+")":"")+". They are left exactly as they are and will be treated as dataset “Unclassified (legacy)” when the new trade store arrives. They are never counted as Live, Demo or Backtest automatically.")+"</p>";
+ h+="<p style='margin-top:14px'><b>Rule registry</b> v"+PAOS_RULES.version+" (read-only): "+chk.count+" entries, self-check "+(chk.ok?'<span class="dc-ok">passed</span>':'<span class="dc-bad">found '+chk.problems.length+" problem(s)</span>")+". Pending entries have no value on purpose.</p>";
+ h+=tbl(["Rule","Value","Source","Status"],PAOS_RULES.list().map(function(r){var v=r.value===null?"—":typeof r.value==="object"?JSON.stringify(r.value):String(r.value);return"<tr><td>"+esc(r.name)+'</td><td class="n">'+esc(v)+"</td><td>"+esc(r.source)+"</td><td>"+(r.status==="pending"?'<span class="dc-warn">pending</span>':r.status==="provisional"?'<span class="dc-pill">provisional</span>':'<span class="dc-ok">approved</span>')+"</td></tr>"}));
+ $("dcSchema").innerHTML=h}
+
+function renderAll(){renderStatus();renderDup();renderPrivacy();renderSchema();$("dcClrNote").innerHTML=clearNote()}
+function clearNote(){return"<b>About your cloud copy.</b> From reading the sync code: it uploads this device’s snapshot every 15 seconds and when the page is hidden, but only when the data changed since the page loaded. After you clear data and reload, the cloud copy is not replaced until you next change something here. On sign-in the app overwrites local items only when the cloud copy is newer than this device’s last sync time, which is why that time is never cleared. Another signed-in device that still holds the data can upload it again, and that would bring it back here. Deleting your cloud copy requires contacting support (see the Privacy Policy). This behaviour was read from the code and not tested against a real account."}
+
+function init(){
+ catBoxes("dcExpCats");catBoxes("dcClrCats");renderAll();
+ $("dcRefresh").onclick=renderAll;
+ var tb=document.querySelector('.tab-btn[data-tab="data"]');if(tb)tb.addEventListener("click",function(){renderAll()});
+ $("dcExport").onclick=function(){var c=picked("dcExpCats"),o=$("dcExpOut");if(!c.length){o.innerHTML='<span class="dc-warn">Tick at least one item.</span>';return}
+   o.textContent="Preparing…";buildBackup(c).then(function(b){var n=Object.keys(b.data).length;download("paos-backup-"+stamp()+".json",JSON.stringify(b));o.innerHTML='<span class="dc-ok">Backup created: '+n+" items.</span> Keep the file somewhere safe.";renderAll()}).catch(function(e){o.innerHTML='<span class="dc-bad">'+esc(e.message||e)+"</span>"})};
+ $("dcPick").onclick=function(){$("dcFile").click()};
+ $("dcFile").onchange=function(){var f=this.files[0];this.value="";LOADED=null;$("dcRsBox").hidden=true;$("dcRsOk").checked=false;$("dcRsApply").disabled=true;$("dcPrev").innerHTML="";$("dcRsOut").textContent="";$("dcSnapWrap").hidden=true;if(!f)return;
+   var o=$("dcVerOut");o.textContent="Verifying "+f.name+"…";var r=new FileReader();
+   r.onerror=function(){o.innerHTML='<span class="dc-bad">The file could not be read.</span>'};
+   r.onload=function(){var obj;try{obj=JSON.parse(r.result)}catch(e){o.innerHTML='<span class="dc-bad">This file is not valid JSON, so nothing was loaded. Nothing was changed.</span>';return}
+     verifyBackup(obj).then(function(v){
+       if(!v.ok){o.innerHTML='<span class="dc-bad"><b>Verification failed. Nothing was written.</b></span><ul>'+v.problems.slice(0,12).map(function(p){return"<li>"+p+"</li>"}).join("")+(v.problems.length>12?"<li>…and "+(v.problems.length-12)+" more.</li>":"")+"</ul>";return}
+       var rows=previewRows(obj,v.keys),nR=rows.filter(function(x){return x.status==="replaces"}).length,nC=rows.filter(function(x){return x.status==="creates"}).length,nI=rows.length-nR-nC;
+       o.innerHTML='<span class="dc-ok"><b>Verified.</b></span> '+v.keys.length+" items match their checksums."+(v.warnings.length?'<br><span class="dc-warn">'+v.warnings.join("<br>")+"</span>":"");
+       $("dcPrev").innerHTML="<p><b>Preview</b>: "+nR+" replace, "+nC+" new, "+nI+" identical (unchanged). Items on this device that are not in the file are not touched. Created "+esc(obj.manifest.created||"unknown")+"; schema "+esc(obj.manifest.appSchema||"unknown")+" (this app: "+APP_SCHEMA+").</p>"+
+         tbl(["Item","Now → file (records)","Size now → file","Action"],rows.map(function(x){return"<tr><td>"+esc(x.key)+'</td><td class="n">'+(x.nowRecords===null?"–":x.nowRecords)+" → "+(x.fileRecords===null?"–":x.fileRecords)+(x.dups?' <span class="dc-warn">('+x.dups+" duplicate in file)</span>":"")+'</td><td class="n">'+x.nowChars.toLocaleString()+" → "+x.fileChars.toLocaleString()+"</td><td>"+(x.status==="replaces"?'<span class="dc-warn">replaces</span>':x.status==="creates"?"creates":"identical")+"</td></tr>"}));
+       LOADED={obj:obj,keys:v.keys};$("dcRsBox").hidden=!(nR+nC);$("dcRsOut").innerHTML=nR+nC?"":"Nothing to restore: every item is already identical."})};
+   r.readAsText(f)};
+ $("dcRsOk").onchange=function(){$("dcRsApply").disabled=!(this.checked&&LOADED)};
+ $("dcRsApply").onclick=function(){if(!LOADED||!$("dcRsOk").checked)return;var L=LOADED;$("dcRsApply").disabled=true;var o=$("dcRsOut");o.textContent="Creating the pre-restore snapshot, then restoring…";
+   applyRestore(L.obj,L.keys).then(function(res){
+     var u=URL.createObjectURL(new Blob([res.snapshotText],{type:"application/json"}));var a=$("dcSnapLink");a.href=u;a.download=res.snapshotName;a.textContent=res.snapshotName+" ("+res.snapshotKeys+" items)";$("dcSnapWrap").hidden=false;
+     download(res.snapshotName,res.snapshotText);
+     if(res.ok){o.innerHTML='<span class="dc-ok"><b>Restore complete:</b> '+res.written+" items written.</span> The app will reload in 3 seconds to use the restored data. Do not edit records until it has reloaded.";setTimeout(function(){location.reload()},3000)}
+     else{o.innerHTML='<span class="dc-bad"><b>Restore failed. Your existing data was put back as it was.</b></span> '+esc(res.error)+(res.rollbackFailed&&res.rollbackFailed.length?' <b class="dc-bad">Could not roll back: '+esc(res.rollbackFailed.join(", "))+". Use the snapshot link above to recover them.</b>":"");$("dcRsApply").disabled=false;renderAll()}})
+   .catch(function(e){o.innerHTML='<span class="dc-bad">Restore stopped before any change: '+esc(e.message||e)+"</span>";$("dcRsApply").disabled=false})};
+ $("dcClrTxt").oninput=function(){$("dcClrGo").disabled=this.value!=="DELETE"||!picked("dcClrCats").length};
+ $("dcClrCats").onchange=function(){$("dcClrGo").disabled=$("dcClrTxt").value!=="DELETE"||!picked("dcClrCats").length};
+ $("dcClrBk").onclick=function(){var c=picked("dcClrCats");if(!c.length){$("dcClrOut").innerHTML='<span class="dc-warn">Tick at least one item.</span>';return}
+   buildBackup(c).then(function(b){download("paos-backup-before-clear-"+stamp()+".json",JSON.stringify(b));$("dcClrOut").innerHTML='<span class="dc-ok">Backup downloaded ('+Object.keys(b.data).length+" items).</span>"})};
+ $("dcClrGo").onclick=function(){var c=picked("dcClrCats");if($("dcClrTxt").value!=="DELETE"||!c.length)return;var n=0,fail=[];
+   LKeys().forEach(function(k){var cc=catOf(k);if(cc&&c.indexOf(cc)>=0){try{localStorage.removeItem(k);n++}catch(e){fail.push(k)}}});
+   $("dcClrTxt").value="";$("dcClrGo").disabled=true;$("dcClrOut").innerHTML=(fail.length?'<span class="dc-bad">Could not remove: '+esc(fail.join(", "))+".</span> ":"")+'<span class="dc-ok">'+n+" items cleared.</span> The app will reload in 3 seconds so it does not re-save old data from memory.";setTimeout(function(){location.reload()},3000)}
+}
+window.PAOS_DATA={APP_SCHEMA:APP_SCHEMA,syncClass:syncClass,catOf:catOf,buildBackup:buildBackup,verifyBackup:verifyBackup,render:renderAll,SYNC_LIMIT:SYNC_LIMIT,LS_QUOTA_CHARS:LS_QUOTA_CHARS};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
 </body>
 </html>
